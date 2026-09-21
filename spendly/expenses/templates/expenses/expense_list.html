@@ -1,0 +1,75 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Spendly - Expenses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Expense History</h1>
+    <a href="{% url 'add_expense' %}" class="btn btn-primary">Add Expense</a>
+</div>
+
+<div class="filters-section">
+    <form method="GET" action="{% url 'expense_list' %}" class="filters-form" id="filterForm">
+        <div class="filter-group">
+            <input type="text" name="search" id="searchInput" class="form-control" placeholder="Search expenses..." value="{{ search_query }}">
+        </div>
+        <div class="filter-group">
+            <select name="category" id="categoryFilter" class="form-control">
+                <option value="">All Categories</option>
+                <option value="Food" {% if category_filter == 'Food' %}selected{% endif %}>Food</option>
+                <option value="Travel" {% if category_filter == 'Travel' %}selected{% endif %}>Travel</option>
+                <option value="Shopping" {% if category_filter == 'Shopping' %}selected{% endif %}>Shopping</option>
+                <option value="Bills" {% if category_filter == 'Bills' %}selected{% endif %}>Bills</option>
+                <option value="Health" {% if category_filter == 'Health' %}selected{% endif %}>Health</option>
+                <option value="Entertainment" {% if category_filter == 'Entertainment' %}selected{% endif %}>Entertainment</option>
+                <option value="Education" {% if category_filter == 'Education' %}selected{% endif %}>Education</option>
+                <option value="Other" {% if category_filter == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <select name="date" id="dateFilter" class="form-control">
+                <option value="">All Dates</option>
+                <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Today</option>
+                <option value="week" {% if date_filter == 'week' %}selected{% endif %}>This Week</option>
+                <option value="month" {% if date_filter == 'month' %}selected{% endif %}>This Month</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{% url 'expense_list' %}" class="btn btn-outline">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="expenses-table-container">
+    <table class="expenses-table" id="expensesTable">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for expense in expenses %}
+            <tr data-category="{{ expense.category }}" data-date="{{ expense.date|date:'Y-m-d' }}">
+                <td>{{ expense.date|date:'d M' }}</td>
+                <td><span class="category-badge category-{{ expense.category|lower }}">{{ expense.category }}</span></td>
+                <td>{{ expense.description }}</td>
+                <td class="amount-cell">₹{{ expense.amount|floatformat:2 }}</td>
+                <td class="actions-cell">
+                    <a href="{% url 'edit_expense' expense.pk %}" class="btn btn-small btn-outline">Edit</a>
+                    <a href="{% url 'delete_expense' expense.pk %}" class="btn btn-small btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty-row">No expenses found. {% if search_query or category_filter or date_filter %}Try adjusting your filters.{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

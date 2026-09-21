@@ -1,0 +1,101 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Spendly - Dashboard{% endblock %}
+
+{% block content %}
+<div class="welcome-section">
+    <h1>Good evening 👋</h1>
+    <p>Keep track of your spending and stay in control of your money.</p>
+</div>
+
+<div class="summary-cards">
+    <div class="summary-card">
+        <div class="card-label">Today's Spending</div>
+        <div class="card-value">₹{{ today_total|floatformat:2 }}</div>
+    </div>
+    <div class="summary-card">
+        <div class="card-label">This Week</div>
+        <div class="card-value">₹{{ week_total|floatformat:2 }}</div>
+    </div>
+    <div class="summary-card">
+        <div class="card-label">This Month</div>
+        <div class="card-value">₹{{ month_total|floatformat:2 }}</div>
+    </div>
+    <div class="summary-card">
+        <div class="card-label">Total Expenses</div>
+        <div class="card-value">{{ total_expenses }}</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2>Recent Expenses</h2>
+            <a href="{% url 'expense_list' %}" class="btn btn-outline">View All Expenses</a>
+        </div>
+        {% if recent_expenses %}
+        <div class="recent-expenses-list">
+            {% for expense in recent_expenses %}
+            <div class="expense-item">
+                <div class="expense-info">
+                    <span class="category-badge category-{{ expense.category|lower }}">{{ expense.category }}</span>
+                    <span class="expense-description">{{ expense.description }}</span>
+                </div>
+                <span class="expense-amount">₹{{ expense.amount|floatformat:2 }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No expenses recorded yet. Start tracking your spending!</p>
+            <a href="{% url 'add_expense' %}" class="btn btn-primary">Add Your First Expense</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-section">
+        <h2>Spending by Category</h2>
+        {% if category_data %}
+        <div class="category-breakdown">
+            {% for cat in category_data %}
+            <div class="category-bar">
+                <div class="category-bar-header">
+                    <span class="category-name">{{ cat.category }}</span>
+                    <span class="category-amount">₹{{ cat.total|floatformat:0 }}</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {% widthratio cat.total max_category_total 100 %}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No spending data for this month yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="dashboard-section spending-overview">
+    <h2>Spending Overview</h2>
+    <div class="overview-grid">
+        <div class="overview-item">
+            <span class="overview-label">Total spent this month:</span>
+            <span class="overview-value">₹{{ month_total|floatformat:2 }}</span>
+        </div>
+        <div class="overview-item">
+            <span class="overview-label">Highest spending category:</span>
+            <span class="overview-value">{% if highest_category %}{{ highest_category }} – ₹{{ highest_amount|floatformat:2 }}{% else %}N/A{% endif %}</span>
+        </div>
+        <div class="overview-item">
+            <span class="overview-label">Number of expenses:</span>
+            <span class="overview-value">{{ total_expenses }}</span>
+        </div>
+        <div class="overview-item">
+            <span class="overview-label">Average expense:</span>
+            <span class="overview-value">₹{{ avg_expense|floatformat:2 }}</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
