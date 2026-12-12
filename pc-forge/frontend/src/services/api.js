@@ -1,4 +1,5 @@
-const API_BASE = 'http://127.0.0.1:8000/api';
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api').trim().replace(/\/+$/, '');
+const API_BASE = rawApiBase.endsWith('/api') ? rawApiBase : `${rawApiBase}/api`;
 
 // Helper to get stored auth token
 const getToken = () => {
