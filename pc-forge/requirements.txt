@@ -4,3 +4,4 @@ django-cors-headers
 reportlab
 gunicorn
 whitenoise
+psycopg2-binary
